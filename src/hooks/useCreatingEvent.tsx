@@ -69,9 +69,16 @@ export const useCreatingEvent = ({
 
     const handleMouseDown = (e: MouseEvent) => {
       if (e.button !== 0) return; // Only left click
-      if ((e.target as HTMLElement)?.className === 'os-scrollbar-handle') return; // Ignore clicks on scroll bar
+      // Ignore clicks on overlay scrollbars
+      if ((e.target as HTMLElement)?.closest?.('.os-scrollbar')) return;
 
       const bounds = el.getBoundingClientRect();
+
+      // Ignore clicks on native scrollbars (outside the client area)
+      const offsetX = e.clientX - bounds.left - el.clientLeft;
+      const offsetY = e.clientY - bounds.top - el.clientTop;
+      if (offsetX < 0 || offsetY < 0 || offsetX >= el.clientWidth || offsetY >= el.clientHeight) return;
+
       const startX = e.clientX - bounds.left + el.scrollLeft;
       const startCol = (startX / gridWidth) * cols;
 
